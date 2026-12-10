@@ -104,8 +104,10 @@ function profileHtml(u, pos, board) {
   const s = rs(rank);
   const isOn = !!u.isActive && !u.isFrozen;
   const member = u.isFrozen ? "⛔ Frozen Account" : u.isActive ? "✅ Verified Active Member" : "⭐ Standard Member";
+  const pct = info.next ? Math.min(100, Math.round((active / info.next.minReferrals) * 100)) : 100;
+  const fill = pct > 0 && pct < 6 ? 6 : pct;
   const prog = info.next
-    ? `<div class="pf-prog"><div class="pf-prog-top"><span>Next Rank: <b>${esc(info.next.name)}</b></span><span>${info.percent}%</span></div><div class="pf-bar"><i style="width:${info.percent}%"></i></div><small>আরও ${info.next.minReferrals - active}টি Active Referral লাগবে</small></div>`
+    ? `<div class="pf-prog"><div class="pf-prog-top"><span>Next Rank: <b>${esc(info.next.name)}</b></span><span>${pct}%</span></div><div class="pf-bar"><i style="width:${fill}%"></i></div><small>আরও ${info.next.minReferrals - active}টি Active Referral লাগবে</small></div>`
     : `<div class="pf-prog pf-max">🏆 সর্বোচ্চ Rank অর্জন করেছেন</div>`;
   return `
   <div class="pf-card" style="--c1:${s.c1};--c2:${s.c2}">
@@ -260,7 +262,7 @@ function renderLive(el, docs) {
   const max = Math.max(1, Number(docs[0].contestReferralCount) || 0);
   const podium = top.map((u, i) => `
     <div class="lb-top lb-p${i + 1} lb-click ${u.uid === uid ? "lb-me" : ""}" ${pfAttr(u, i + 1, "Live Leaderboard")}>
-      ${i === 0 ? `<span class="lb-crown" aria-hidden="true">👑</span>` : ""}
+      ${i === 0 ? `<span class="lb-crown" aria-hidden="true">👑</span>` : i === 1 ? `<span class="lb-crown lb-gem lb-gem-diamond" aria-hidden="true">💎</span>` : `<span class="lb-crown lb-gem lb-gem-platinum" aria-hidden="true">💠</span>`}
       <div class="lb-top-rank">${medal[i]}<b>#${i + 1}</b></div>
       <div class="lb-av-ring">${avatar(u, "lb-avatar-lg")}</div>
       <div class="lb-name">${esc(u.name || "User")}${u.uid === uid ? " (You)" : ""}</div>
